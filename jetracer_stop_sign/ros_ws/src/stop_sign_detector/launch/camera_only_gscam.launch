@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+  camera_only_gscam.launch
+  Publishes the Jetson CSI camera through ROS using gscam instead of OpenCV.
+
+  Why this exists:
+    - The current camera_node.py uses cv2.CAP_GSTREAMER.
+    - Some Ubuntu / apt OpenCV builds on Jetson report "GStreamer: NO".
+    - gscam talks to GStreamer directly, so it avoids that OpenCV limitation.
+
+  Usage:
+    sudo apt install -y ros-melodic-gscam
+    roslaunch stop_sign_detector camera_only_gscam.launch
+-->
+<launch>
+
+  <arg name="sensor_id"      default="0"/>
+  <arg name="capture_width"  default="1280"/>
+  <arg name="capture_height" default="720"/>
+  <arg name="fps"            default="30"/>
+  <arg name="flip"           default="0"/>
+  <arg name="pub_width"      default="640"/>
+  <arg name="pub_height"     default="480"/>
+
+  <node pkg="gscam" type="gscam" name="camera_node" output="screen">
+    <param name="camera_name"   value="csi_cam"/>
+    <param name="frame_id"      value="csi_cam"/>
+    <param name="image_encoding" value="rgb8"/>
+    <param name="sync_sink"     value="false"/>
+    <param name="reopen_on_eof" value="false"/>
+    <param
+      name="gscam_config"
+      value="nvarguscamerasrc sensor-id=$(arg sensor_id) ! video/x-raw(memory:NVMM), width=$(arg capture_width), height=$(arg capture_height), format=NV12, framerate=$(arg fps)/1 ! nvvidconv flip-method=$(arg flip) ! video/x-raw, width=$(arg pub_width), height=$(arg pub_height), format=I420 ! videoconvert ! video/x-raw, format=RGB"/>
+
+    <remap from="camera/image_raw"  to="/csi_cam/image_raw"/>
+    <remap from="camera/camera_info" to="/csi_cam/camera_info"/>
+  </node>
+
+</launch>

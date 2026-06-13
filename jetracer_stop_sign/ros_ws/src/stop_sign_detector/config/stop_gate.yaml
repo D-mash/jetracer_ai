@@ -1,0 +1,15 @@
+# config/stop_gate.yaml
+# Blocks incoming cmd_vel when a stop sign has been confirmed.
+
+bbox_area_ratio_threshold: 0.03
+confidence_threshold: 0.50
+consecutive_frames_required: 3
+
+stop_hold_seconds: 3.0
+cooldown_seconds: 5.0
+command_timeout: 0.5
+
+detection_topic: "/stop_sign/detection"
+cmd_in_topic: "/line_follow/cmd_vel"
+cmd_out_topic: "/cmd_vel"
+state_topic: "/stop_sign/state"

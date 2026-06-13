@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!--
+  stop_sign_demo.launch
+  Brings up the full pipeline:
+    1. camera_node       : CSI camera publisher
+    2. detector_node     : TensorRT inference
+    3. controller_node   : detection to motor command
+
+  Usage:
+    roslaunch stop_sign_detector stop_sign_demo.launch
+-->
+<launch>
+
+  <arg name="sensor_id"      default="0"/>
+  <arg name="capture_width"  default="1280"/>
+  <arg name="capture_height" default="720"/>
+  <arg name="fps"            default="30"/>
+  <arg name="flip"           default="0"/>
+  <arg name="pub_width"      default="640"/>
+  <arg name="pub_height"     default="480"/>
+  <arg name="image_topic"    default="/csi_cam/image_raw"/>
+  <arg name="engine_path"    default="$(find stop_sign_detector)/config/stop_sign_fp16.engine"/>
+  <arg name="input_size"     default="416"/>
+  <arg name="stop_sign_class_id" default="11"/>
+  <arg name="use_cmd_vel_driver" default="true"/>
+  <arg name="i2c_bus"        default="1"/>
+  <arg name="i2c_address"    default="64"/>
+  <arg name="steering_gain"  default="-0.65"/>
+  <arg name="steering_offset" default="0.0"/>
+  <arg name="throttle_gain"  default="0.8"/>
+
+  <!-- ============== Camera node ============== -->
+  <node pkg="gscam" type="gscam" name="camera_node" output="screen">
+    <param name="camera_name"    value="csi_cam"/>
+    <param name="frame_id"       value="csi_cam"/>
+    <param name="image_encoding" value="rgb8"/>
+    <param name="sync_sink"      value="false"/>
+    <param name="reopen_on_eof"  value="false"/>
+    <param
+      name="gscam_config"
+      value="nvarguscamerasrc sensor-id=$(arg sensor_id) ! video/x-raw(memory:NVMM), width=$(arg capture_width), height=$(arg capture_height), format=NV12, framerate=$(arg fps)/1 ! nvvidconv flip-method=$(arg flip) ! video/x-raw, width=$(arg pub_width), height=$(arg pub_height), format=I420 ! videoconvert ! video/x-raw, format=RGB"/>
+
+    <remap from="camera/image_raw"   to="$(arg image_topic)"/>
+    <remap from="camera/camera_info" to="/csi_cam/camera_info"/>
+  </node>
+
+  <!-- ============== Detector node ============== -->
+  <node pkg="stop_sign_detector" type="detector_node.py" name="detector_node" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/detector.yaml"/>
+    <param name="engine_path" value="$(arg engine_path)"/>
+    <param name="input_size" value="$(arg input_size)"/>
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="stop_sign_class_id" value="$(arg stop_sign_class_id)"/>
+  </node>
+
+  <!-- ============== Controller node ============== -->
+  <node pkg="stop_sign_detector" type="controller_node.py" name="controller_node" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/controller.yaml"/>
+    <param if="$(arg use_cmd_vel_driver)" name="use_hardware" value="false"/>
+  </node>
+
+  <!-- ============== Hardware driver node ============== -->
+  <node if="$(arg use_cmd_vel_driver)"
+        pkg="stop_sign_detector"
+        type="cmd_vel_driver_node.py"
+        name="cmd_vel_driver_node"
+        output="screen">
+    <param name="i2c_bus"         value="$(arg i2c_bus)"/>
+    <param name="i2c_address"     value="$(arg i2c_address)"/>
+    <param name="steering_gain"   value="$(arg steering_gain)"/>
+    <param name="steering_offset" value="$(arg steering_offset)"/>
+    <param name="throttle_gain"   value="$(arg throttle_gain)"/>
+  </node>
+
+</launch>

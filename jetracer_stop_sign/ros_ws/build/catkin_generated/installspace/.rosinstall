@@ -1,0 +1,2 @@
+- setup-file:
+    local-name: /home/jetson/jetrace_ai/jetracer_stop_sign/ros_ws/install/setup.sh

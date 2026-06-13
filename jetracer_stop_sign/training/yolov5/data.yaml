@@ -1,0 +1,7 @@
+path: /home/ubuntu/jetrace_ai/jetracer_stop_sign/training/datasets/stop_sign_detection.v1i.yolov5detect
+train: train/images
+val: valid/images
+test: test/images
+
+nc: 1
+names: ['stop sign']

@@ -1,0 +1,7 @@
+# GTSRB stop-sign-only export from original class 14
+path: /home/ubuntu/jetrace_ai/jetracer_stop_sign/training/datasets/gtsrb_stop
+train: images/train
+val: images/val
+test:
+nc: 1
+names: ['stop_sign']

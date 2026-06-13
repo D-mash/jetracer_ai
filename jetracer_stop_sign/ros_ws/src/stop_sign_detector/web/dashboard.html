@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JetRacer Control Deck</title>
+  <link rel="stylesheet" href="/dashboard.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Jetson Nano Web Dashboard</p>
+        <h1>JetRacer Control Deck</h1>
+        <p class="lede">Health, control, camera preview, stop-sign activity, and network access for remote driving sessions.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="meta-card">
+          <span class="meta-label">Emergency Stop</span>
+          <span id="estopBadge" class="status-pill neutral">Unknown</span>
+        </div>
+        <div class="meta-card">
+          <span class="meta-label">Uptime</span>
+          <span id="uptimeValue" class="meta-value">--</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="grid">
+      <section class="panel controls">
+        <div class="panel-head">
+          <h2>Controls</h2>
+          <p>Start the stack and stop the robot safely.</p>
+        </div>
+        <div class="button-grid">
+          <button data-action="start_full_stack" class="btn primary">Run Full System</button>
+          <button data-action="start_camera" class="btn">Start Camera</button>
+          <button data-action="start_driver" class="btn">Start Motor Driver</button>
+          <button data-action="start_system" class="btn">Start Stop System</button>
+          <button data-action="force_stop" class="btn danger">Force Stop Motors</button>
+          <button data-action="release_stop" class="btn warn">Release E-Stop</button>
+          <button data-action="ping_zero" class="btn">Send Zero Command</button>
+          <button data-action="stop_all" class="btn ghost">Stop Managed Processes</button>
+        </div>
+        <div id="actionResult" class="callout">Waiting for action.</div>
+      </section>
+
+      <section class="panel preview">
+        <div class="panel-head">
+          <h2>Camera Preview</h2>
+          <p>Shows the annotated preview when available, and falls back to the raw camera feed.</p>
+        </div>
+        <div class="preview-wrap">
+          <img id="cameraPreview" alt="Camera preview">
+        </div>
+        <div class="stats-row">
+          <div class="stat">
+            <span class="label">Camera Topic</span>
+            <span id="cameraTopic" class="value">--</span>
+          </div>
+          <div class="stat">
+            <span class="label">FPS</span>
+            <span id="cameraFps" class="value">--</span>
+          </div>
+          <div class="stat">
+            <span class="label">Resolution</span>
+            <span id="cameraSize" class="value">--</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Component Health</h2>
+          <p>Topic freshness and robot safety state.</p>
+        </div>
+        <div id="healthGrid" class="health-grid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Stop Sign Detection</h2>
+          <p>Live detector output and session counters.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="label">Current Objects</span><span id="detObjects" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Detected</span><span id="detDetected" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Confidence</span><span id="detConf" class="value">--</span></div>
+          <div class="stat-card"><span class="label">BBox Area Ratio</span><span id="detArea" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Inference ms</span><span id="detMs" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Detection Events</span><span id="detEvents" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Stop State</span><span id="stopState" class="value">--</span></div>
+          <div class="stat-card"><span class="label">BBox</span><span id="detBox" class="value">--</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Motor Status</h2>
+          <p>Command topics and Waveshare motor feedback.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="label">Active Cmd Topic</span><span id="cmdTopic" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Linear X</span><span id="cmdLinear" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Angular Z</span><span id="cmdAngular" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Left Set</span><span id="motorLset" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Right Set</span><span id="motorRset" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Left Vel</span><span id="motorLvel" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Right Vel</span><span id="motorRvel" class="value">--</span></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Jetson Performance</h2>
+          <p>CPU, memory, disk, temperatures, and load.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="label">CPU Total</span><span id="cpuTotal" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Load Avg</span><span id="loadAvg" class="value">--</span></div>
+          <div class="stat-card"><span class="label">RAM</span><span id="ramUsage" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Swap</span><span id="swapUsage" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Disk</span><span id="diskUsage" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Temps</span><span id="tempList" class="value">--</span></div>
+        </div>
+        <div id="cpuCoreList" class="mini-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Network</h2>
+          <p>Use these addresses to open the dashboard from another device.</p>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><span class="label">Hostname</span><span id="hostName" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Wi-Fi SSID</span><span id="wifiSsid" class="value">--</span></div>
+          <div class="stat-card"><span class="label">Default Route</span><span id="defaultRoute" class="value">--</span></div>
+        </div>
+        <div id="networkUrls" class="network-list"></div>
+        <div id="networkInterfaces" class="mini-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Managed Processes</h2>
+          <p>Processes started from this dashboard.</p>
+        </div>
+        <div id="processGrid" class="process-grid"></div>
+      </section>
+    </main>
+  </div>
+  <script src="/dashboard.js"></script>
+</body>
+</html>

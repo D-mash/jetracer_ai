@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="host" default="0.0.0.0"/>
+  <arg name="port" default="8080"/>
+  <arg name="driver_mode" default="waveshare"/>
+  <arg name="camera_topic" default="/csi_cam/image_raw"/>
+  <arg name="preview_topic" default="/stop_sign/image_annotated"/>
+  <arg name="camera_sensor_id" default="0"/>
+  <arg name="camera_flip" default="0"/>
+  <arg name="system_input_size" default="320"/>
+  <arg name="system_stop_sign_class_id" default="0"/>
+  <arg name="system_onnx_runtime" default="ort"/>
+  <arg name="system_controller_cmd_topic" default=""/>
+  <arg name="system_onnx_path" default=""/>
+
+  <node pkg="stop_sign_detector"
+        type="dashboard_server.py"
+        name="dashboard_server"
+        output="screen">
+    <param name="host" value="$(arg host)"/>
+    <param name="port" value="$(arg port)"/>
+    <param name="driver_mode" value="$(arg driver_mode)"/>
+    <param name="camera_topic" value="$(arg camera_topic)"/>
+    <param name="preview_topic" value="$(arg preview_topic)"/>
+    <param name="camera_sensor_id" value="$(arg camera_sensor_id)"/>
+    <param name="camera_flip" value="$(arg camera_flip)"/>
+    <param name="system_input_size" value="$(arg system_input_size)"/>
+    <param name="system_stop_sign_class_id" value="$(arg system_stop_sign_class_id)"/>
+    <param name="system_onnx_runtime" value="$(arg system_onnx_runtime)"/>
+    <param name="system_controller_cmd_topic" value="$(arg system_controller_cmd_topic)"/>
+    <param name="system_onnx_path" value="$(arg system_onnx_path)"/>
+  </node>
+</launch>

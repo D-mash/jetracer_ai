@@ -1,0 +1,2 @@
+jetracer_ros:stop_sign_detector
+-DCATKIN_DEVEL_PREFIX=/home/jetson/jetrace_ai/jetracer_stop_sign/ros_ws/devel -DCMAKE_INSTALL_PREFIX=/home/jetson/jetrace_ai/jetracer_stop_sign/ros_ws/install -G Unix Makefiles

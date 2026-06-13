@@ -1,0 +1,39 @@
+# config/controller.yaml
+# Controller node parameters.
+
+# Stop trigger conditions ---------------------------------------------------
+
+# bbox area / frame area threshold. Higher = wait until sign is closer.
+# 0.03 ~ stop sign covering ~3% of the frame at 640x480 = roughly 100px wide.
+# Tune empirically by driving the JetRacer toward a printed sign and watching
+# /stop_sign/detection (use `rostopic echo`).
+bbox_area_ratio_threshold: 0.03
+
+# Per-frame confidence required to count as a hit
+confidence_threshold: 0.50
+
+# Debounce: number of consecutive frames that must be a hit before stopping.
+# At ~25 FPS, 3 frames = ~120 ms, enough to filter single-frame false positives.
+consecutive_frames_required: 3
+
+# Behaviour -----------------------------------------------------------------
+
+# How long to remain stopped before resuming
+stop_hold_seconds: 3.0
+
+# After resuming, ignore the same sign for this long to avoid re-triggering
+cooldown_seconds: 5.0
+
+# Motor commands ------------------------------------------------------------
+
+# JetRacer throttle is in [-1.0, 1.0]. Start LOW for safe testing.
+cruise_throttle: 0.18
+brake_throttle:  0.0
+
+# Set to false to skip JetRacer hardware writes (dry-run / sim only)
+use_hardware: true
+
+# Topic remap
+detection_topic: "/stop_sign/detection"
+cmd_vel_topic:   "/jetracer/cmd_vel"
+state_topic:     "/stop_sign/state"

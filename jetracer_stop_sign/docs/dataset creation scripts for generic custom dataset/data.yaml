@@ -1,0 +1,12 @@
+# data.yaml - YOLOv5 single-class config for stop sign detection
+# Used by train_yolov5.py. Paths are relative to the YOLOv5 repo root,
+# or absolute - both work.
+
+path: ./datasets/stop_signs        # dataset root
+train: images/train                # train images
+val:   images/val                  # validation images
+test:  images/test                 # optional
+
+# Single-class problem -> nc=1
+nc: 1
+names: ['stop_sign']

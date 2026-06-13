@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="cmd_vel_topic"   default="/jetracer/cmd_vel"/>
+  <arg name="command_timeout" default="0.5"/>
+  <arg name="max_throttle"    default="0.20"/>
+  <arg name="max_steering"    default="1.0"/>
+  <arg name="i2c_bus"         default="1"/>
+  <arg name="i2c_address"     default="64"/>
+  <arg name="steering_gain"   default="-0.65"/>
+  <arg name="steering_offset" default="0.0"/>
+  <arg name="throttle_gain"   default="0.8"/>
+  <arg name="neutral_pulse_us" default="1500.0"/>
+  <arg name="pulse_span_us"    default="500.0"/>
+
+  <node pkg="stop_sign_detector"
+        type="cmd_vel_driver_node.py"
+        name="cmd_vel_driver_node"
+        output="screen">
+    <param name="cmd_vel_topic"   value="$(arg cmd_vel_topic)"/>
+    <param name="command_timeout" value="$(arg command_timeout)"/>
+    <param name="max_throttle"    value="$(arg max_throttle)"/>
+    <param name="max_steering"    value="$(arg max_steering)"/>
+    <param name="i2c_bus"         value="$(arg i2c_bus)"/>
+    <param name="i2c_address"     value="$(arg i2c_address)"/>
+    <param name="steering_gain"   value="$(arg steering_gain)"/>
+    <param name="steering_offset" value="$(arg steering_offset)"/>
+    <param name="throttle_gain"   value="$(arg throttle_gain)"/>
+    <param name="neutral_pulse_us" value="$(arg neutral_pulse_us)"/>
+    <param name="pulse_span_us"    value="$(arg pulse_span_us)"/>
+  </node>
+</launch>

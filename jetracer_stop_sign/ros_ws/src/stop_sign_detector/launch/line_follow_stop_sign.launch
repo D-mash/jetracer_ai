@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<!--
+  line_follow_stop_sign.launch
+  --------------------------------
+  Integrates stop-sign detection with an external line-follow controller.
+
+  Expected architecture:
+    - a line-follow node publishes Twist to /line_follow/cmd_vel
+    - this launch starts the detector and the stop gate
+    - the stop gate forwards Twist to /cmd_vel unless a stop sign is active
+
+  Typical usage with Waveshare's ubuntu branch:
+    1. launch chassis:      roslaunch jetracer jetracer.launch
+    2. launch camera:       publish raw images on /csi_cam_0/image_raw
+    3. launch line follow:  remap /cmd_vel -> /line_follow/cmd_vel
+    4. launch this file
+-->
+<launch>
+
+  <arg name="engine_path" default="$(find stop_sign_detector)/config/stop_sign_fp16.engine"/>
+  <arg name="input_size" default="416"/>
+  <arg name="stop_sign_class_id" default="11"/>
+  <arg name="image_topic" default="/csi_cam_0/image_raw"/>
+  <arg name="line_cmd_topic" default="/line_follow/cmd_vel"/>
+  <arg name="output_cmd_topic" default="/cmd_vel"/>
+
+  <node pkg="stop_sign_detector" type="detector_node.py" name="detector_node" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/detector.yaml"/>
+    <param name="engine_path" value="$(arg engine_path)"/>
+    <param name="input_size" value="$(arg input_size)"/>
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="stop_sign_class_id" value="$(arg stop_sign_class_id)"/>
+  </node>
+
+  <node pkg="stop_sign_detector" type="cmd_vel_stop_gate_node.py" name="cmd_vel_stop_gate_node" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/stop_gate.yaml"/>
+    <param name="cmd_in_topic" value="$(arg line_cmd_topic)"/>
+    <param name="cmd_out_topic" value="$(arg output_cmd_topic)"/>
+  </node>
+
+</launch>

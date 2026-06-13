@@ -1,0 +1,28 @@
+# config/detector.yaml
+# Detector node parameters. Loaded by stop_sign_demo.launch into the
+# private namespace of the detector_node.
+
+# Path to the TensorRT engine file (built by conversion/build_engine.py).
+# This is normally injected by the launch file.
+engine_path: ""
+
+# Must match the --img value used when exporting the ONNX model
+input_size: 416
+
+# Confidence and IoU thresholds for the post-processing pass.
+# Lower conf_threshold = more recall, more false positives.
+conf_threshold: 0.40
+iou_threshold:  0.45
+
+# Class index that represents "stop sign" in the trained model:
+#   - Set to 11 if you used training/download_pretrained.py  (COCO class 11)
+#   - Set to 0  if you trained a single-class model via train_yolov5.py
+stop_sign_class_id: 11
+
+# Publish an annotated RGB stream for debugging (/stop_sign/image_annotated)
+publish_annotated: true
+
+# Topic remap (rarely needs changing)
+image_topic:     "/csi_cam/image_raw"
+detection_topic: "/stop_sign/detection"
+annotated_topic: "/stop_sign/image_annotated"

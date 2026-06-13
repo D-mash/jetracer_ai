@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<launch>
+  <arg name="sensor_id" default="0" />
+  <arg name="cam_name" default="csi_cam_$(arg sensor_id)" />
+  <arg name="launch_chassis" default="false" />
+  <arg name="port_name" default="/dev/ttyACM0" />
+  <arg name="width" default="640" />
+  <arg name="height" default="480" />
+  <arg name="fps" default="20" />
+  <arg name="flip_method" default="0" />
+  <arg name="use_compressed" default="false" />
+  <arg name="show_windows" default="true" />
+  <arg name="launch_rqt_reconfigure" default="false" />
+  <arg name="cmd_topic" default="/cmd_vel" />
+
+  <include if="$(arg launch_chassis)" file="$(find jetracer)/launch/jetracer.launch">
+    <arg name="port_name" value="$(arg port_name)" />
+  </include>
+
+  <include file="$(find jetracer)/launch/csi_camera.launch">
+    <arg name="sensor_id" value="$(arg sensor_id)" />
+    <arg name="cam_name" value="$(arg cam_name)" />
+    <arg name="width" value="$(arg width)" />
+    <arg name="height" value="$(arg height)" />
+    <arg name="fps" value="$(arg fps)" />
+    <arg name="flip_method" value="$(arg flip_method)" />
+  </include>
+
+  <node pkg="image_transport" type="republish" name="line_follow_image_republisher" output="screen"
+        args="raw in:=$(arg cam_name)/image_raw compressed out:=$(arg cam_name)/image_raw" />
+
+  <include file="$(find jetracer)/launch/line_follow.launch">
+    <arg name="cam_name" value="$(arg cam_name)" />
+    <arg name="use_compressed" value="$(arg use_compressed)" />
+    <arg name="show_windows" value="$(arg show_windows)" />
+    <arg name="cmd_topic" value="$(arg cmd_topic)" />
+    <arg name="launch_rqt_reconfigure" value="$(arg launch_rqt_reconfigure)" />
+  </include>
+</launch>

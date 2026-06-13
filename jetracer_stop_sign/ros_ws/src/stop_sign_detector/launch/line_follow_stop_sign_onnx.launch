@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="onnx_path" default=""/>
+  <arg name="input_size" default="416"/>
+  <arg name="stop_sign_class_id" default="11"/>
+  <arg name="onnx_runtime" default="auto"/>
+  <arg name="onnx_backend" default="cpu"/>
+  <arg name="onnx_target" default="cpu"/>
+  <arg name="image_topic" default="/csi_cam_0/image_raw"/>
+  <arg name="line_cmd_topic" default="/line_follow/cmd_vel"/>
+  <arg name="output_cmd_topic" default="/cmd_vel"/>
+
+  <node pkg="stop_sign_detector" type="detector_node_onnx.py" name="detector_node_onnx" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/detector.yaml"/>
+    <param name="onnx_path" value="$(arg onnx_path)"/>
+    <param name="input_size" value="$(arg input_size)"/>
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="stop_sign_class_id" value="$(arg stop_sign_class_id)"/>
+    <param name="onnx_runtime" value="$(arg onnx_runtime)"/>
+    <param name="onnx_backend" value="$(arg onnx_backend)"/>
+    <param name="onnx_target" value="$(arg onnx_target)"/>
+  </node>
+
+  <node pkg="stop_sign_detector" type="cmd_vel_stop_gate_node.py" name="cmd_vel_stop_gate_node" output="screen">
+    <rosparam command="load" file="$(find stop_sign_detector)/config/stop_gate.yaml"/>
+    <param name="cmd_in_topic" value="$(arg line_cmd_topic)"/>
+    <param name="cmd_out_topic" value="$(arg output_cmd_topic)"/>
+  </node>
+
+</launch>
